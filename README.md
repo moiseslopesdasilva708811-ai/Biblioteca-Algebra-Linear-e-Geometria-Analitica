@@ -2,120 +2,97 @@
 
 Programa de terminal que calcula operações com vetores e usa o gnuplot para desenhar vetores, cônicas e quádricas.
 
-## Sumário
-
-- [Como compilar e executar](#como-compilar-e-executar)
-- [Menu](#menu)
-- [Passo a passo do desenvolvimento](#passo-a-passo-do-desenvolvimento)
-- [Exemplos de resultados](#exemplos-de-resultados)
-- [Limitações e próximos passos](#limitações-e-próximos-passos)
-
 ## Como compilar e executar
 
-Requisitos: compilador C com suporte a C11 e [gnuplot](http://www.gnuplot.info/) no PATH (necessário apenas para os gráficos).
+É preciso ter um compilador C e o [gnuplot](http://www.gnuplot.info/) no PATH.
 
 ```bash
 gcc -std=c11 -Wall -Wextra main.c geometria.c -lm -o geometria
 ./geometria
 ```
 
-No Windows, execute `geometria.exe`. Use ponto como separador decimal (`2.5`).
+## Como o processo funciona
 
-## Menu
+1. O usuário escolhe uma opção no menu (`main.c`).
+2. Informa os parâmetros, quando a opção pede.
+3. As funções de `geometria.c` fazem os cálculos ou montam o comando do gráfico.
+4. O programa chama o gnuplot com `system()`, que abre a janela do gráfico.
 
-| Opção | O que faz |
+## Vetores
+
+### Soma de Vetores 2D (Va, Vb e Va+Vb)
+
+Opção **1**. Com Va = (1.2, 1.4) e Vb = (2.0, 2.5), o programa calcula a distância (1.360147), testa a ortogonalidade, soma os vetores, resultando em (3.2, 3.9), e multiplica cada um por 5. O gráfico mostra Va, Vb e a soma partindo da origem. Como as direções são próximas, as setas ficam quase sobrepostas.
+
+![Soma de vetores em 2D](imagens/soma-vetores-2d.png)
+
+### Espaço R3: Vetores u, v e Produto Vetorial (u x v)
+
+Opção **5**, com u = (1, 2, 3), v = (5, 4, 7) e w = (10, −5, 2).
+
+| Cálculo | Resultado |
 |---|---|
-| 1 | Operações em 2D e gráfico de Va, Vb e Va+Vb |
-| 2 | Produto interno, versor e ângulo em 6D, com gráfico |
-| 3 | Cadastro e análise de um vetor de 12 posições |
-| 4 | Produto vetorial e misto com vetores já definidos (os da opção 5 os substituem) |
-| 5 | O mesmo, com vetores digitados |
-| 6 | Cônicas |
-| 7 | Quádricas |
-| 0 | Sair |
+| u × v | (2, 8, −6) |
+| Área do paralelogramo | 10.198 |
+| Produto misto [u, v, w] | −32 |
+| Volume do paralelepípedo | 32 |
 
-## Passo a passo do desenvolvimento
+Como o produto misto é diferente de zero, os três vetores não são coplanares. No gráfico, u é azul, v é vermelho e u × v é verde. Os eixos têm escalas diferentes, por isso o ângulo reto entre u × v e os outros vetores não é visível como tal.
 
-As etapas abaixo seguem a ordem lógica de construção do projeto, do mais simples ao mais complexo.
+![Vetores no R3 e produto vetorial](imagens/espaco-r3.png)
 
-### 1. Vetores no plano
+## Cônicas (opção 6)
 
-O ponto de partida são vetores com duas componentes.
+### Elipse (a=5.0, b=2.0)
 
-- `distanciaPontos`: d = √((xb − xa)² + (yb − ya)²)
-- `ortogonalidadeVetores`: os vetores são ortogonais quando xa·xb + ya·yb = 0
-- `somaVetores`: soma componente a componente
-- `multiplicacaoPorEscalar`: multiplica cada componente por k
+A distância focal é c = √(a² − b²) = 4.583 e a excentricidade é e = c/a = 0.917. Como e está próxima de 1, a elipse é bem achatada.
 
-Como números de ponto flutuante têm erros de arredondamento, a comparação com zero usa uma tolerância:
+![Elipse](imagens/elipse.png)
 
-```c
-#define EPSILON 1e-9
-fabs((xa * xb) + (ya * yb)) < EPSILON
-```
+### Hipérbole (a=3.0, b=2.0)
 
-### 2. Generalização para n dimensões
+Aqui c = √(a² + b²) = 3.606 e e = c/a = 1.202. Os dois ramos têm vértices em x = −3 e x = 3 e são desenhados com cosh e sinh.
 
-Com vetores armazenados em arrays, um laço substitui as contas feitas componente a componente.
+![Hipérbole](imagens/hiperbole.png)
 
-- `cadastrandoVetor`: lê os valores e mostra a ordem direta, a inversa e o módulo
-- `produtoInternoGeneralizado`: ⟨x, y⟩ = Σ xᵢyᵢ
-- `calcularNorma`: ‖x‖ = √⟨x, x⟩
-- `versorCalculoNorma`: x / ‖x‖, recusando o vetor nulo
-- `anguloEntreVetores`: θ = arccos(⟨x, y⟩ / (‖x‖ ‖y‖))
+### Parábola (y² = 4·4.0·x)
 
-O cosseno é limitado ao intervalo [−1, 1] antes do `acos`, pois um arredondamento pode gerar algo como 1.0000000002, fora do domínio da função.
+Com p = 4, o foco fica em (4, 0), a diretriz é x = −4 e a excentricidade é 1. A curva é desenhada pelos pontos (t²/4p, t), com t de −10 a 10.
 
-### 3. Operações exclusivas do R³
+![Parábola](imagens/parabola.png)
 
-- `produtoVetorialR3`: u × v é perpendicular a u e a v, e seu módulo é a área do paralelogramo
-- `produtoMistoR3`: u · (v × w), cujo valor absoluto é o volume do paralelepípedo
+## Quádricas (opção 7)
 
-Se o produto misto é zero, os três vetores são coplanares.
+O programa sempre pede a, b e c, mas os paraboloides e o cone usam apenas a e b.
 
-### 4. Visualização com gnuplot
+### Elipsoide
 
-O programa grava os dados em arquivos `.dat` e chama o gnuplot com `system()`.
+Equação (x/a)² + (y/b)² + (z/c)² = 1, com a = 2, b = 2 e c = 5. A figura parece achatada, mas o eixo z é o mais longo (−5 a 5, contra −2 a 2 em x e y). Isso acontece porque o gnuplot usa escalas diferentes em cada eixo.
 
-1. `gerarGrafico2D` desenha as setas partindo da origem.
-2. `gerarGrafico6D` não tenta desenhar 6 dimensões: mostra o valor de cada componente em um gráfico de linhas.
-3. `gerarGrafico3D` usa `splot` para mostrar u, v e u × v.
+![Elipsoide](imagens/elipsoide.png)
 
-### 5. Cônicas
+### Paraboloide Elíptico
 
-`explorarConicas` desenha as curvas com equações paramétricas.
+Equação z = (x/a)² + (y/b)², com a = b = 2. Tem formato de taça, com o ponto mais baixo na origem.
 
-| Cônica | Parametrização | Valores calculados |
-|---|---|---|
-| Elipse | (a cos t, b sin t) | c = √\|a² − b²\|, e = c / max(a, b) |
-| Hipérbole | (±a cosh t, b sinh t) | c = √(a² + b²), e = c / a |
-| Parábola | (t² / 4p, t) | foco (p, 0), diretriz x = −p, e = 1 |
+![Paraboloide elíptico](imagens/paraboloide-eliptico.png)
 
-### 6. Quádricas
+### Paraboloide Hiperbólico (Sela)
 
-`explorarQuadricas` plota superfícies de duas formas: paramétrica (elipsoide e hiperboloide) e como função z = f(x, y) (paraboloides e cone). O cone é desenhado em duas partes, a superior e a inferior.
+Equação z = (x/a)² − (y/b)², com a = b = 2. A superfície sobe na direção de x e desce na direção de y. A origem é um ponto de sela.
 
-### 7. Refatoração
+![Paraboloide hiperbólico](imagens/paraboloide-hiperbolico.png)
 
-Depois que as funcionalidades estavam prontas, o código foi reorganizado:
+### Cone Elíptico
 
-- `geometria.h` declara a interface, `geometria.c` implementa os cálculos e gráficos, e `main.c` cuida do menu.
-- Trechos repetidos viraram funções `static`, como `somarProdutos` e `calcularProdutoCruzado`.
-- As leituras com `scanf` passaram a ser verificadas, evitando que uma letra no menu trave o programa em um loop.
+Equação z² = (x/a)² + (y/b)², com a = b = 2. É desenhado em duas partes, z positivo (superior) e z negativo (inferior).
 
-## Exemplos de resultados
+![Cone elíptico](imagens/cone-eliptico.png)
 
-| Operação | Entrada | Resultado |
-|---|---|---|
-| Distância (opção 1) | (1.2, 1.4) e (2.0, 2.5) | 1.360147 |
-| Ângulo em 6D (opção 2) | vetores definidos no código | 19.44° |
-| Módulo (opção 3) | 1, 2, ..., 12 | 25.495098 |
-| Produto misto (opção 4) | (2,0,0), (0,2,0), (0,0,2) | 8 |
-| Elipse (opção 6) | a = 5, b = 3 | c = 4, e = 0.8 |
+## Estrutura do código
 
-## Limitações e próximos passos
-
-- [ ] Validar parâmetros iguais a zero nas cônicas e quádricas
-- [ ] Ajustar automaticamente os limites do gráfico 2D
-- [ ] Criar um `Makefile`
-- [ ] Adicionar testes para as funções de cálculo
+| Arquivo | Conteúdo |
+|---|---|
+| `main.c` | Menu e leitura das opções |
+| `geometria.h` | Declarações das funções |
+| `geometria.c` | Cálculos e gráficos |
