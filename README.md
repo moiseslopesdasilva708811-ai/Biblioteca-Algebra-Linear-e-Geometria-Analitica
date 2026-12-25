@@ -1,5 +1,7 @@
 <div align="center">
 
+# 🧩 Trilha Lógica
+
 # TLaboratório de Matemática e Cálculo em C para uma Aprendizagem Gamificada e Acessível a Pessoas com Transtorno do Espectro Autista (TEA)
 
 ![Linguagem C11](https://img.shields.io/badge/C-11-00599C?logo=c&logoColor=white)
