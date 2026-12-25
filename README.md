@@ -20,6 +20,17 @@ gcc -std=c11 -Wall -Wextra main.c geometria.c -lm -o geometria
 
 ## Vetores
 
+## 🎬 Visualização: produto vetorial e produto misto
+
+<p align="center">
+  <img src="vetores3d.gif" width="720"
+       alt="Animação 3D dos vetores u e v, do produto vetorial e do paralelepípedo">
+</p>
+
+<p align="center">
+  <em>u = (1, 2, 3), v = (5, 4, 7), w = (10, −5, 2)<br>
+  Área = √104 ≈ 10,198 · [u, v, w] = −32 · Volume = 32</em>
+</p>
 ### Soma de Vetores 2D (Va, Vb e Va+Vb)
 
 Opção **1**. Com Va = (1.2, 1.4) e Vb = (2.0, 2.5), o programa calcula a distância (1.360147), testa a ortogonalidade, soma os vetores, resultando em (3.2, 3.9), e multiplica cada um por 5. O gráfico mostra Va, Vb e a soma partindo da origem. Como as direções são próximas, as setas ficam quase sobrepostas.
