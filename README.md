@@ -1,6 +1,6 @@
 <div align="center">
 
-# Biblioteca em C para Inserção Gamificada de Pessoas com Transtorno do Espectro Autista em um Laboratório Digital Prático em Matemática Básica, Álgebra Vetorial e Geometria Analítica, Álgebra Linear e Cálculo Diferencial e Integral I
+# Biblioteca em Linguagem C para Inserção Gamificada de Pessoas com Transtorno do Espectro Autista em um Laboratório Digital Prático em Matemática Básica, Álgebra Vetorial e Geometria Analítica, Álgebra Linear e Cálculo Diferencial e Integral I
 **Cálculos com vetores e gráficos de cônicas e quádricas, direto do terminal.**
 
 ![Linguagem C11](https://img.shields.io/badge/C-11-00599C?logo=c&logoColor=white)
