@@ -1,7 +1,6 @@
 <div align="center">
 
-# 📐 Álgebra Vetorial e Geometria Analítica em C
-
+# Biblioteca em C para Laboratório Prático em Matemática Básica, Álgebra Vetorial e Geometria Analítica, Álgebra Linear e Cálculo Diferencial e Integral I
 **Cálculos com vetores e gráficos de cônicas e quádricas, direto do terminal.**
 
 ![Linguagem C11](https://img.shields.io/badge/C-11-00599C?logo=c&logoColor=white)
